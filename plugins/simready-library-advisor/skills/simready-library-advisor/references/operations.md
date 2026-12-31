@@ -21,4 +21,22 @@ Cache defaults to LocalAppData/SimReadyAdvisor on Windows. Pass an absolute `--c
 
 For authorized Windows 5.9 tests on a trusted, locally reviewed package, run `python scripts/ue_lab.py $pin --editor $absoluteEditorCmdPath` in the same cache environment. It uses a fresh content-only project under the cache, PythonScriptPlugin and USDImporter in that project only. Review source.json, result.json and saved assets. No editor session or live level is targeted. Failure to resolve references or missing import evidence requires investigation. Do not run external resolvers, code or installers supplied by assets.
 
+## Managed UE 5.9 import
+
+Use these commands from the skill folder with the user's exact closed Windows UE 5.9 project, a verified cached pin and the installed UnrealEditor-Cmd.exe. Keep the same cache and pass its absolute path with `--cache` if necessary. The project must already have USDImporter or USDCore explicitly enabled. Never edit project configuration as a side effect.
+
+```powershell
+$manage = "scripts/ue_import.py"
+python -B $manage plan $pin --project $uproject
+python -B $manage import $pin --project $uproject --editor $editor
+python -B $manage list --project $uproject
+python -B $manage select $pin --project $uproject
+python -B $manage resolve ($pin.Split('@')[0]) --project $uproject
+python -B $manage audit --project $uproject --editor $editor
+```
+
+Use plan before writing. Category comes from the asset name, cached index and fallback rules. A requested `--category Warehouse` override can be passed to plan and import for a new pin. Import adds missing managed packages only, selects new versions and leaves already installed pins unchanged. Use select only for a requested switch. Resolve returns the current mesh paths for a logical name. Never assume selecting a version rewrites placed actors.
+
+Keep `SimReady/manifest.json` beside the project's Content folder under source control together with the generated `Content/SimReady` packages. The registry records provenance, immutable versions, SHA-256 and material bindings. Shared objects are immutable. Duplicate into a separate authoring folder for edits. An audit uses a separate UE process to load a clean copy of the managed graph. It cannot verify the target's rendering configuration, runtime physics or packaging. Use the standalone probe for detailed source measurements. No batch migration, deletion or modification of existing user assets is authorized.
+
 Sources: [index](https://github.com/NVIDIA-Omniverse/simready-central), [library](https://docs.omniverse.nvidia.com/simready/latest/simready-central.html), [UE USD](https://dev.epicgames.com/documentation/unreal-engine/universal-scene-description-in-unreal-engine?application_version=5.9).

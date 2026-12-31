@@ -33,11 +33,7 @@ def inspect_source(path):
             "collision": sum(p.HasAPI(UsdPhysics.CollisionAPI) for p in prims)}
 
 
-def probe():
-    lab = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())).resolve()
-    if not lab.name.startswith("SimReadyLab_") or (lab/"Content/SimReady").exists():
-        raise RuntimeError("Requires a fresh lab")
-    data = json.loads((lab/"input.json").read_bytes())
+def import_static(data, destination, lab):
     source = data["roots"][0]
     record = json.loads(Path(data["receipt"]).read_bytes())
     folder = Path(source).parents[len(Path(record["roots"][0]).parts)-1]
@@ -49,9 +45,9 @@ def probe():
                     if (":" in ref or ref.startswith(("/", chr(92))) or
                             (layer.parent / ref).resolve() not in allowed):
                         raise RuntimeError("External reference outside verified package")
-    report = {"source": inspect_source(source), "meshes": [], "assets": {}, "materials": []}
-    (lab/"source.json").write_text(json.dumps(report["source"]))
-    if report["source"]["unresolved"]:
+    info = inspect_source(source)
+    (lab/"source.json").write_text(json.dumps(info))
+    if info["unresolved"]:
         raise RuntimeError("Unresolved USD dependencies")
     task = ue.AssetImportTask()
     options = ue.UsdStageImportOptions()
@@ -59,11 +55,21 @@ def probe():
                     use_existing_asset_cache=False, render_context_to_import="")
     for key, value in settings.items():
         options.set_editor_property(key, value)
-    for key, value in dict(filename=source, destination_path="/Game/SimReady", automated=True,
+    for key, value in dict(filename=source, destination_path=destination, automated=True,
                            replace_existing=False, save=True, options=options,
                            factory=ue.UsdStageAssetImportFactory()).items():
         task.set_editor_property(key, value)
     ue.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    return info, allowed
+
+
+def probe():
+    lab = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())).resolve()
+    if not lab.name.startswith("SimReadyLab_") or (lab/"Content/SimReady").exists():
+        raise RuntimeError("Requires a fresh lab")
+    data = json.loads((lab/"input.json").read_bytes())
+    source, _ = import_static(data, "/Game/SimReady", lab)
+    report = {"source": source, "meshes": [], "assets": {}, "materials": []}
     lib = ue.EditorAssetLibrary
     lib.save_directory("/Game/SimReady", only_if_is_dirty=True, recursive=True)
     for path in lib.list_assets("/Game/SimReady", recursive=True):
@@ -92,4 +98,5 @@ def probe():
     (lab/"result.json").write_text(json.dumps(report, indent=2))
 
 
-probe()
+if __name__ == "__main__":
+    probe()

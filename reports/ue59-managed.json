@@ -1,0 +1,239 @@
+{
+  "initial": {
+    "status": "installed",
+    "pin": "nvidia/simready-assets/box_cardboard_a01@653d91e182011f357cf1644013cc94ddf194d349",
+    "target": "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201",
+    "meshes": [
+      "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284"
+    ],
+    "created": [
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936",
+      "/Game/SimReady/Shared/Materials/MI_Preview_c05c3bda397fe65fe23c",
+      "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9",
+      "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284"
+    ],
+    "reused": [],
+    "reloaded": 6
+  },
+  "repeat": {
+    "status": "already_installed",
+    "pin": "nvidia/simready-assets/box_cardboard_a01@653d91e182011f357cf1644013cc94ddf194d349",
+    "target": "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201",
+    "meshes": [
+      "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284"
+    ],
+    "created": [],
+    "reused": [
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936",
+      "/Game/SimReady/Shared/Materials/MI_Preview_c05c3bda397fe65fe23c",
+      "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9",
+      "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284"
+    ]
+  },
+  "derived_A": {
+    "status": "installed",
+    "pin": "local/fixture/construction_box@c40b595bb45267fc491d7e8fdef3c44f90880672",
+    "target": "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c40b595bb452",
+    "meshes": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c40b595bb452/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf"
+    ],
+    "created": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c40b595bb452/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf"
+    ],
+    "reused": [
+      "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9",
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+      "/Game/SimReady/Shared/Materials/MI_Preview_c05c3bda397fe65fe23c",
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936"
+    ],
+    "reloaded": 7
+  },
+  "derived_B": {
+    "status": "installed",
+    "pin": "local/fixture/construction_box@965df19304818a64bd8f6b9f04903539bb2a0405",
+    "target": "/Game/SimReady/Construction/Construction_Box_22db53cf/V_965df1930481",
+    "meshes": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_965df1930481/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf"
+    ],
+    "created": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_965df1930481/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf",
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_e9c8b90dd87d4f9a93af",
+      "/Game/SimReady/Shared/Materials/MI_Preview_98412d19b7b6a5d70616"
+    ],
+    "reused": [
+      "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9",
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59"
+    ],
+    "reloaded": 10
+  },
+  "derived_C": {
+    "status": "installed",
+    "pin": "local/fixture/construction_box@c8917cc0a5e6967a48d9f9268e8df89720f4121f",
+    "target": "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c8917cc0a5e6",
+    "meshes": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c8917cc0a5e6/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf"
+    ],
+    "created": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c8917cc0a5e6/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf",
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_a41ac79418fefa77b398",
+      "/Game/SimReady/Shared/Materials/MI_Preview_c284063101a76b64fa34",
+      "/Game/SimReady/Shared/Textures/T_Color_dbfc56fcafefa1160a74"
+    ],
+    "reused": [
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9",
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59"
+    ],
+    "reloaded": 14
+  },
+  "select_A": {
+    "selected": "local/fixture/construction_box@c40b595bb45267fc491d7e8fdef3c44f90880672",
+    "meshes": [
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c40b595bb452/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf"
+    ]
+  },
+  "reload": {
+    "checked": {
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_965df1930481/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_e9c8b90dd87d4f9a93af"
+        ],
+        "bindings": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_e9c8b90dd87d4f9a93af"
+        ]
+      },
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c40b595bb452/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936"
+        ],
+        "bindings": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936"
+        ]
+      },
+      "/Game/SimReady/Construction/Construction_Box_22db53cf/V_c8917cc0a5e6/StaticMeshes/sm_box_a01_mesh_00_fc6fa9bf": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_a41ac79418fefa77b398"
+        ],
+        "bindings": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_a41ac79418fefa77b398"
+        ]
+      },
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        ],
+        "bindings": {
+          "(Name=\"BaseColorTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "(Name=\"MetallicTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"RoughnessTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"NormalTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        }
+      },
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_a41ac79418fefa77b398": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Textures/T_Color_dbfc56fcafefa1160a74",
+          "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        ],
+        "bindings": {
+          "(Name=\"BaseColorTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Color_dbfc56fcafefa1160a74",
+          "(Name=\"MetallicTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"RoughnessTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"NormalTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        }
+      },
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_e9c8b90dd87d4f9a93af": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        ],
+        "bindings": {
+          "(Name=\"BaseColorTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "(Name=\"MetallicTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"RoughnessTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"NormalTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        }
+      },
+      "/Game/SimReady/Shared/Materials/MI_Preview_98412d19b7b6a5d70616": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        ],
+        "bindings": {
+          "(Name=\"BaseColorTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "(Name=\"MetallicTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"RoughnessTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"NormalTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        }
+      },
+      "/Game/SimReady/Shared/Materials/MI_Preview_c05c3bda397fe65fe23c": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        ],
+        "bindings": {
+          "(Name=\"BaseColorTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+          "(Name=\"MetallicTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"RoughnessTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"NormalTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        }
+      },
+      "/Game/SimReady/Shared/Materials/MI_Preview_c284063101a76b64fa34": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Textures/T_Color_dbfc56fcafefa1160a74",
+          "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        ],
+        "bindings": {
+          "(Name=\"BaseColorTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Color_dbfc56fcafefa1160a74",
+          "(Name=\"MetallicTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"RoughnessTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+          "(Name=\"NormalTexture\",Association=GlobalParameter,Index=-1)": "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9"
+        }
+      },
+      "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4": {
+        "dependencies": [],
+        "bindings": {}
+      },
+      "/Game/SimReady/Shared/Textures/T_Color_dbfc56fcafefa1160a74": {
+        "dependencies": [],
+        "bindings": {}
+      },
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59": {
+        "dependencies": [],
+        "bindings": {}
+      },
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9": {
+        "dependencies": [],
+        "bindings": {}
+      },
+      "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284": {
+        "dependencies": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936"
+        ],
+        "bindings": [
+          "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936"
+        ]
+      }
+    }
+  },
+  "summary": {
+    "versions": 4,
+    "counts": {
+      "Texture2D": 4,
+      "MaterialInstanceConstant": 6,
+      "StaticMesh": 4
+    },
+    "package_bytes": 12986121
+  }
+}

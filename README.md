@@ -1,4 +1,4 @@
-# SimReady Library Advisor 0.1.1
+# SimReady Library Advisor 0.2.0
 
 NVIDIA SimReady Central의 공개 목록에서 소품과 환경을 찾고, 선택한 USD 패키지를 여러 프로젝트가 같은 디스크에서 재사용하는 Codex 플러그인과 독립 CLI입니다. 검색과 캐시는 Python 3.12 표준 라이브러리로 실행합니다. 로그인, 유료 API, MCP 등록, Unreal 설치는 필요하지 않습니다. 실제 임포트 실험은 Windows UE 5.9용입니다.
 
@@ -63,9 +63,40 @@ codex plugin list -m simready-local --json
 
 새 대화에서 `$simready-library-advisor 창고 선반 위에 놓을 골판지 상자 두 개를 비교해 줘. 상업용 후보만 보여 주고 아직 받지 마.`처럼 요청합니다. 후보 선택 후 `앞에서 고른 box_cardboard_a01의 해당 버전만 캐시에 받고 무결성을 확인해 줘.`처럼 이어갑니다. 스킬만 쓰려면 같은 이름의 하위 스킬 폴더 전체를 대상 저장소의 `.agents/skills/`에 복사합니다. 플러그인과 중복 설치할 필요는 없습니다.
 
-## Unreal Engine
+## UE 5.9 자동 분류 임포트
 
-`fetch`는 Unreal 프로젝트를 수정하지 않습니다. 승인된 프로젝트의 기존 USD 연동이나 Content Browser에서 `roots`의 파일을 새 `Content/SimReady/<고유 이름>` 경로로 가져옵니다. 대상 버전과 플러그인 상태를 확인하고 기존 에셋과 레벨은 덮어쓰지 않습니다. MDL 원본이 있어도 실제 변환은 선택한 렌더 컨텍스트에 따라 다릅니다. [Epic USD 문서](https://dev.epicgames.com/documentation/unreal-engine/universal-scene-description-in-unreal-engine?application_version=5.9)를 참고하세요.
+`fetch`로 검증한 단일 루트의 정적 소품에 사용합니다. 파일을 드래그하면 이 관리 절차를 거치지 않습니다. Windows의 **닫힌 UE 5.9 프로젝트**를 지정하세요. 대상 .uproject에 USDImporter 또는 USDCore가 이미 명시적으로 활성화돼 있어야 합니다. 기존 프로젝트 설정, 레벨, 다른 에셋을 수정하지 않습니다.
+
+```powershell
+$manage = "$skill/scripts/ue_import.py"
+$project = "D:\Unreal\MyProject\MyProject.uproject"
+$editor = "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+python -B $manage plan $pin --project $project
+python -B $manage import $pin --project $project --editor $editor
+python -B $manage list --project $project
+python -B $manage resolve ($pin.Split('@')[0]) --project $project
+python -B $manage audit --project $project --editor $editor
+```
+
+앞에서 사용한 `$skill`과 `$pin`을 그대로 사용합니다. 사용자 지정 캐시는 동일한 `--cache`를 전달합니다. `plan`으로 대상 경로를 먼저 확인하세요. 공식 분류 트리의 고정 버전 일치 여부와 이름 규칙을 이용합니다. 건설·전자·가구 등 명확한 이름을 우선하며, 판단이 어려우면 `Other`를 사용합니다. 새 버전은 기본적으로 기존 선택 버전의 분류를 이어받습니다. 직접 지정하려면 plan과 import에 같은 `--category Warehouse`를 추가합니다.
+
+```text
+MyProject/
+├── Content/SimReady/
+│   ├── Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/
+│   ├── Construction/<이름_식별자>/V_<커밋>/StaticMeshes/
+│   └── Shared/
+│       ├── Materials/MI_PreviewTwoSided_<식별자>.uasset
+│       └── Textures/T_Normal_<식별자>.uasset
+└── SimReady/manifest.json
+```
+
+- **공유** 가능한 Texture2D와 USD PreviewSurface 재질 인스턴스는 첫 임포트부터 Shared에 저장합니다. 다음 소품에서 재사용할 때 기존 경로를 옮길 필요가 없습니다. 텍스처의 원본 SHA-256, sRGB, 압축·밉·주소 설정 등을 비교하며 재질은 부모, 스칼라·벡터, 텍스처 연결, 정적 스위치와 기본 속성 오버라이드를 비교합니다. 공유 근거가 부족한 리소스는 버전 폴더의 Materials 또는 Textures에 남깁니다. 다른 프로젝트, 기존 수동 임포트 파일은 병합하지 않습니다.
+- **버전**은 배포자/데이터셋/이름과 전체 커밋으로 구분합니다. 같은 pin은 변경 없이 재사용하고 새 pin은 별도 경로에 저장한 뒤 선택합니다. 이전 버전을 다시 쓰려면 `python -B $manage select $oldPin --project $project`를 실행합니다. `resolve`가 반환하는 이후 배치용 메시 경로가 바뀌며 기존 레벨과 참조는 유지됩니다. 이전 버전을 삭제하지 않습니다.
+- **저장과 검증**은 별도 명령줄 프로젝트에서 수행합니다. 새 프로세스에서 최종 패키지만 복제해 참조를 확인한 뒤 사용자 프로젝트에 동일한 패키지 경로로 새 파일만 복사합니다. 프로젝트별 manifest.json에 출처, 라이선스, 패키지 ID, 해시, 참조와 선택 버전이 기록됩니다. 소스 제어 시 Content/SimReady와 함께 관리하세요. 관리 파일을 직접 편집하면 해시 검사에서 중단되므로 편집은 별도 폴더에 복제한 뒤 진행합니다. 경로 충돌이나 복사 실패 시 이번 작업으로 생성한 파일만 회수합니다. 강제 종료로 import.lock이 남으면 다른 작업과 부분 저장 여부를 먼저 확인하세요.
+- **범위**는 단일 파일로 저장되는 StaticMesh, Texture2D, MaterialInstanceConstant입니다. 디스크에 관리 패키지를 복사할 임시 여유 공간이 필요합니다. 감사는 파일 무결성과 참조 그래프를 확인합니다. MDL 직접 변환, 렌더 품질, 동적 물리, 실제 프로젝트의 커스텀 설정과 쿠킹은 별도 검증 대상입니다. [Epic USD 문서](https://dev.epicgames.com/documentation/unreal-engine/universal-scene-description-in-unreal-engine?application_version=5.9)를 참고하세요.
+
+### 원본 USD 단독 검사
 
 검토한 에셋의 루트가 하나라면 Windows 5.9에서 아래 명령으로 **새 테스트 프로젝트**를 생성할 수 있습니다. 에디터 바이너리의 절대 경로를 지정하세요. 실행 중인 작업의 리소스 여유를 먼저 확인합니다.
 
