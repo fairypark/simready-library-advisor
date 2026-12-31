@@ -1,0 +1,18 @@
+{
+  "name": "simready-library-advisor",
+  "version": "0.1.0",
+  "description": "Search SimReady Central and cache individual pinned USD assets for reuse.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SimReady Library Advisor",
+    "shortDescription": "Compare SimReady props and verify selected USD packages.",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "상업용 창고 장면에 어울리는 SimReady 상자 두 개를 비교해 줘."
+    ]
+  }
+}

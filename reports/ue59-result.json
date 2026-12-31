@@ -1,0 +1,94 @@
+{
+  "source": {
+    "layers": 15,
+    "assets": 4,
+    "unresolved": [],
+    "up": "Z",
+    "cm_per_unit": 100.0,
+    "min_cm": [
+      -34.97176,
+      -26.0577,
+      0.0
+    ],
+    "max_cm": [
+      34.97176,
+      26.05748,
+      50.99271
+    ],
+    "root_translation_cm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "shaders": [
+      "UsdPreviewSurface",
+      "UsdPrimvarReader_float2",
+      "UsdTransform2d",
+      "UsdUVTexture",
+      "mdl:OmniPBR"
+    ],
+    "meshes": 1,
+    "rigid": 1,
+    "authored_mass": [
+      0.9999663233757019
+    ],
+    "mass": 1,
+    "collision": 1
+  },
+  "meshes": [
+    {
+      "mesh": "sm_box_a01_mesh_00",
+      "extent_cm": [
+        34.97176,
+        26.05759,
+        25.49636
+      ],
+      "center_cm": [
+        0.0,
+        0.00011,
+        25.49636
+      ],
+      "vertices": 422,
+      "materials": [
+        "MI_opaque__cardboard__unique_box_cardboard_a_0_TwoSided"
+      ],
+      "collision": {
+        "box_elems": 0,
+        "convex_elems": 0,
+        "sphere_elems": 0,
+        "sphyl_elems": 0
+      },
+      "collision_flag": "<CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE: 3>"
+    }
+  ],
+  "assets": {
+    "MI_opaque__cardboard__unique_box_cardboard_a": "MaterialInstanceConstant",
+    "MI_opaque__cardboard__unique_box_cardboard_a_0_TwoSided": "MaterialInstanceConstant",
+    "sm_box_a01_mesh_00": "StaticMesh",
+    "T_Cardbox_A1_Albedo": "Texture2D",
+    "T_Cardbox_A1_Normal": "Texture2D",
+    "T_Cardbox_A1_ORM": "Texture2D"
+  },
+  "materials": [
+    {
+      "name": "MI_opaque__cardboard__unique_box_cardboard_a",
+      "parent": "/USDCore/Materials/UsdPreviewSurface.UsdPreviewSurface",
+      "textures": [
+        "T_Cardbox_A1_Albedo",
+        "T_Cardbox_A1_ORM",
+        "T_Cardbox_A1_ORM",
+        "T_Cardbox_A1_Normal"
+      ]
+    },
+    {
+      "name": "MI_opaque__cardboard__unique_box_cardboard_a_0_TwoSided",
+      "parent": "/USDCore/Materials/UsdPreviewSurfaceTwoSided.UsdPreviewSurfaceTwoSided",
+      "textures": [
+        "T_Cardbox_A1_Albedo",
+        "T_Cardbox_A1_ORM",
+        "T_Cardbox_A1_ORM",
+        "T_Cardbox_A1_Normal"
+      ]
+    }
+  ]
+}

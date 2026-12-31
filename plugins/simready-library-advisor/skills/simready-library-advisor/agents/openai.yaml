@@ -1,0 +1,4 @@
+interface:
+  display_name: "SimReady Library Advisor"
+  short_description: "Compare and cache pinned SimReady USD assets"
+  default_prompt: "Use $simready-library-advisor to compare two SimReady warehouse props before downloading."

@@ -1,0 +1,1 @@
+{"name":"simready-local","interface":{"displayName":"SimReady Local"},"plugins":[{"name":"simready-library-advisor","source":{"source":"local","path":"./plugins/simready-library-advisor"},"policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},"category":"Developer Tools"}]}
