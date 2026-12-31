@@ -21,6 +21,30 @@ Cache defaults to LocalAppData/SimReadyAdvisor on Windows. Pass an absolute `--c
 
 For authorized Windows 5.9 tests on a trusted, locally reviewed package, run `python scripts/ue_lab.py $pin --editor $absoluteEditorCmdPath` in the same cache environment. It uses a fresh content-only project under the cache, PythonScriptPlugin and USDImporter in that project only. Review source.json, result.json and saved assets. No editor session or live level is targeted. Failure to resolve references or missing import evidence requires investigation. Do not run external resolvers, code or installers supplied by assets.
 
+## Running editor
+
+Search normally from outside UE. A request for suggestions alone needs no editor access. For authorized import or placement, use the exact Windows UE 5.9 project, an enabled Python Editor Script Plugin, Editor Scripting Utilities, and USDImporter or USDCore enabled in the descriptor. Leave settings untouched. Target a trusted local project and supported single-root static prop.
+
+1. Set `$uproject` to the absolute project file and `$level` to the intended map package (e.g. `/Game/Maps/Warehouse`). Use the same cache throughout. Run `python -B scripts/ue_live.py status --project $uproject`. If already attached, compare the path, PID, engine and level with the intended editor.
+2. If unattached, run `python -B scripts/ue_live.py connect --project $uproject`. This **prints** one local command. In an already identified and authorized editor session, dispatch that exact `editor_console` value once through an available console execution tool, after checking its schema and safety requirements. Otherwise use Output Log in Cmd mode. Do not execute downloaded scripts, paste model metadata as code, open network listeners or register global services. A command acknowledgment is insufficient. Recheck status and stop if the project, level, PID or version is wrong, the registry is loading or play is active.
+3. Use the engine's matching `UnrealEditor-Cmd.exe` path from status. Use the exact approved pin from search. If the package is missing, fetch only when authorized. Run the following steps only as far as requested. Replace the example placement values with the intended pivot position, yaw in degrees and uniform scale.
+
+```powershell
+$manage = "scripts/ue_import.py"
+$live = "scripts/ue_live.py"
+python -B scripts/simready.py verify $pin
+python -B $manage plan $pin --project $uproject
+python -B $live import $pin --project $uproject --level $level --editor $editor
+python -B $manage resolve ($pin.Split('@')[0]) --project $uproject
+python -B $live place $pin --project $uproject --level $level --id ShelfBox01 --at 125 -75 40 --yaw 35 --scale 1.25
+python -B $live inspect --project $uproject --level $level --id ShelfBox01
+```
+
+Use `--cache` on import and plan for custom caches. Use `--mesh-index` (zero-based) if the pin has multiple meshes. For an explicit version switch use `$live select $pin --project $uproject --level $level` with Python. Re-resolve after switching. Existing actors retain their original meshes. IDs are unique among loaded actors. Do not assume uniqueness across unloaded World Partition cells or hidden sublevels. Use a fully loaded persistent map for placement.
+
+4. A fresh import stages and audits in separate processes. The active editor commits new packages and checks its Asset Registry and bindings. If registration fails after publication, inspect list/status and rerun the same pin to register it. On timeout, check status, list and the original actor ID before retrying. Never change an ID to mask a conflict. Undo reverses one placement, leaving managed packages intact. Saving the user's map is separate and requires explicit authorization.
+5. Run `python -B scripts/ue_live.py disconnect --project $uproject` when finished with a connection you opened. It stops only the local callback. Keep the user's editor open.
+
 ## Managed UE 5.9 import
 
 Use these commands from the skill folder with the user's exact closed Windows UE 5.9 project, a verified cached pin and the installed UnrealEditor-Cmd.exe. Keep the same cache and pass its absolute path with `--cache` if necessary. The project must already have USDImporter or USDCore explicitly enabled. Never edit project configuration as a side effect.

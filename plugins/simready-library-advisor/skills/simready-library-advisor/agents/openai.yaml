@@ -1,4 +1,4 @@
 interface:
   display_name: "SimReady Library Advisor"
-  short_description: "Compare and cache pinned SimReady USD assets"
+  short_description: "Find and place SimReady assets in a running UE 5.9 editor"
   default_prompt: "Use $simready-library-advisor to compare two SimReady warehouse props before downloading."

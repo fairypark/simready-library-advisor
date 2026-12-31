@@ -1,0 +1,101 @@
+{
+  "editor": {
+    "level": "/Game/Maps/LiveTest",
+    "version": "0.3.0",
+    "persistent": true,
+    "pie": false,
+    "engine": "5.9.0-61469031+++UE5+Release-5.9",
+    "rhi": "D3D12"
+  },
+  "search": {
+    "pin": "nvidia/simready-assets/box_cardboard_a01@653d91e182011f357cf1644013cc94ddf194d349",
+    "source": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/653d91e182011f357cf1644013cc94ddf194d349/box_cardboard_a01/com.nvidia.simready.packaging.json",
+    "license": "CC-BY-4.0",
+    "unique_bytes": 9123421,
+    "estimated_transfer_bytes": 0,
+    "metrics": {
+      "seconds": 0.11,
+      "response_bytes": 21321,
+      "requests": 1,
+      "retries": 0
+    }
+  },
+  "cached_files": 24,
+  "plan": "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201",
+  "import": {
+    "created": [
+      "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284"
+    ],
+    "reused": [
+      "/Game/SimReady/Shared/Textures/T_Color_65318ce7401413e910c4",
+      "/Game/SimReady/Shared/Textures/T_Normal_51b011b148db5d2134f9",
+      "/Game/SimReady/Shared/Textures/T_Linear_257baf70820445094e59",
+      "/Game/SimReady/Shared/Materials/MI_Preview_c05c3bda397fe65fe23c",
+      "/Game/SimReady/Shared/Materials/MI_PreviewTwoSided_54ee54d1a5b91fbd3936"
+    ],
+    "registered": 6,
+    "audited": 14,
+    "seconds": 13.985,
+    "selection_and_unsaved_edits_preserved": true
+  },
+  "repeat_import": {
+    "new": 0,
+    "reused": 6
+  },
+  "placement": {
+    "repeat": "already_placed",
+    "conflicting_id": "conflict",
+    "auto_saved": false
+  },
+  "undo_only_new_actor": true,
+  "other_map_blocked": true,
+  "reloaded_actor": {
+    "actor": "/Game/Maps/LiveTest.LiveTest:PersistentLevel.StaticMeshActor_1",
+    "at": [
+      125.0,
+      -75.0,
+      40.0
+    ],
+    "found": true,
+    "id": "Box01",
+    "label": "SR_Box01",
+    "mesh": "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284",
+    "pitch": 0.0,
+    "roll": -0.0,
+    "scale": [
+      1.25,
+      1.25,
+      1.25
+    ],
+    "yaw": 35.0
+  },
+  "capture": {
+    "editor": "5.9.0-61469031+++UE5+Release-5.9",
+    "action": "capture",
+    "python": "3.13.17",
+    "render": "dist/ue59-live-placement.png",
+    "actor": "/Game/Maps/LiveTest.LiveTest:PersistentLevel.StaticMeshActor_1",
+    "camera": [
+      119.9999206842582,
+      -314.99988672538143,
+      188.87044382095337
+    ],
+    "mesh": "/Game/SimReady/Warehouse/Box_Cardboard_A01_dfb3a88e/V_653d91e18201/StaticMeshes/sm_box_a01_mesh_00_91d01284.sm_box_a01_mesh_00_91d01284",
+    "pie": false,
+    "world": "/Game/Maps/LiveTest.LiveTest",
+    "level": "/Game/Maps/LiveTest.LiveTest:PersistentLevel",
+    "sha256": "643dabc05683ebd26e4a1bb9c4a13850a08ed1486a24a29a48b7d0761d55cf56",
+    "resolution": [
+      1080,
+      720
+    ]
+  },
+  "simulate_blocked": true,
+  "version_switch": {
+    "sequence": "A,B,C,A",
+    "previous_meshes_preserved": true,
+    "manifest_restored": true,
+    "inactive_pin_blocked": true
+  },
+  "same_editor_until_disconnect": true
+}

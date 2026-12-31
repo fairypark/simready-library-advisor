@@ -12,7 +12,7 @@ MANIFEST = PLUGIN/".codex-plugin/plugin.json"
 FILES = [Path("README.md"), Path("LICENSE"), Path(".agents/plugins/marketplace.json"), MANIFEST,
          SKILL/"SKILL.md", SKILL/"agents/openai.yaml", SKILL/"references/operations.md",
          *(SKILL/"scripts"/f"{stem}.py" for stem in ("catalog", "simready", "ue_lab", "ue_probe",
-                                                    "ue_import", "ue_organize"))]
+                                                    "ue_import", "ue_organize", "ue_live", "ue_bridge"))]
 
 
 def build():

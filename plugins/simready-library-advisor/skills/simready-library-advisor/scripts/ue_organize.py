@@ -1,4 +1,4 @@
-"""UE 5.9 commandlet worker. Only runs in the launcher's disposable projects."""
+"""UE 5.9 commandlet worker and reusable asset reference checks."""
 import hashlib
 import json
 from pathlib import Path
@@ -6,10 +6,6 @@ import re
 import sys
 
 import unreal as ue
-
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ue_probe import import_static
 
 LIB = ue.EditorAssetLibrary
 ROOT = "/Game/SimReady"
@@ -86,6 +82,7 @@ def bindings(obj):
 
 
 def organize(work, job):
+    from ue_probe import import_static
     source, allowed = import_static(job["input"], INBOX, work)
     objects = [LIB.load_asset(p) for p in LIB.list_assets(INBOX, recursive=True)]
     check(objects and all(isinstance(o, (ue.Texture2D, ue.MaterialInstanceConstant, ue.StaticMesh))
@@ -140,9 +137,12 @@ def organize(work, job):
     return {"resources": records, "meshes": sorted(meshes), "source": source}
 
 
-def audit(resources):
+def audit(resources, *, files=None):
     registry = ue.AssetRegistryHelpers.get_asset_registry()
-    registry.scan_paths_synchronous([ROOT], force_rescan=True)
+    if files is None:
+        registry.scan_paths_synchronous([ROOT], force_rescan=True)
+    else:
+        registry.scan_files_synchronous(files, force_rescan=True)
     options = ue.AssetRegistryDependencyOptions(include_soft_package_references=True,
                                                 include_hard_package_references=True)
     checked = {}
@@ -179,4 +179,7 @@ def main():
     (work/"result.json").write_text(json.dumps(result, indent=2))
 
 
-main()
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    main()

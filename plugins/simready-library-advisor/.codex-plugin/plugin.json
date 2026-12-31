@@ -1,11 +1,11 @@
 {
   "name": "simready-library-advisor",
-  "version": "0.2.0",
-  "description": "Search and cache pinned SimReady USD assets, organize static props in Unreal 5.9 and reuse shared materials and textures.",
+  "version": "0.3.0",
+  "description": "Find pinned SimReady assets, import versioned static props into a closed or live UE 5.9 project, and place them in the open level.",
   "skills": "./skills/",
   "interface": {
     "displayName": "SimReady Library Advisor",
-    "shortDescription": "Compare, cache and organize versioned SimReady props for UE.",
+    "shortDescription": "Find, import and place SimReady props in Unreal Editor.",
     "category": "Developer Tools",
     "capabilities": [
       "Read",

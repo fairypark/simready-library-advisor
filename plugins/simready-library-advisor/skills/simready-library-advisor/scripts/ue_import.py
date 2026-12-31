@@ -227,7 +227,7 @@ def publish(project, before, state, pending):
         lock.unlink()
 
 
-def install(exe, cache, project, job):
+def install(exe, cache, project, job, *, commit=publish):
     before = read_state(project)
     pin = job["pin"]
     if pin in before["versions"]:
@@ -241,9 +241,17 @@ def install(exe, cache, project, job):
         output = worker(exe, stage, dict(operation="build", **job))
         pending, reused = merge(project, stage.parent, state, job, output)
         checked = audit(exe, cache, project, state["resources"], pending)
-        publish(project, before, state, pending)
+        commit(project, before, state, pending)
         return {"status": "installed", "pin": pin, "target": job["target"], "meshes": output["meshes"],
                 "created": sorted(pending), "reused": reused, "reloaded": len(checked["checked"])}
+
+
+def select_version(project, before, pin):
+    require(pin in before["versions"], "Version not installed")
+    state = deepcopy(before)
+    state["active"][pin.split("@")[0]] = pin
+    publish(project, before, state, {})
+    return {"selected": pin, "meshes": state["versions"][pin]["meshes"]}
 
 
 def main():
@@ -256,6 +264,9 @@ def main():
     parser.add_argument("--category", help="Explicit category for a new version")
     args = parser.parse_args()
     project = project_dir(args.project)
+    if args.action in ("select", "import"):
+        require(not local(project, "Saved/SimReadyAdvisor/active.json").exists(),
+                "Live connection detected. Use ue_live.py for this editor or verify a stale session.")
     before = read_state(project)
     if args.action in ("plan", "import", "select"):
         require(args.pin, "Provide a pinned package")
@@ -267,11 +278,7 @@ def main():
         pin = before["active"][args.pin]
         result = {"selected": pin, "meshes": before["versions"][pin]["meshes"]}
     elif args.action == "select":
-        require(args.pin in before["versions"], "Version not installed")
-        state = deepcopy(before)
-        state["active"][args.pin.split("@")[0]] = args.pin
-        publish(project, before, state, {})
-        result = {"selected": args.pin, "meshes": state["versions"][args.pin]["meshes"]}
+        result = select_version(project, before, args.pin)
     else:
         cache = cache_dir(args.cache)
         if args.action == "plan":
