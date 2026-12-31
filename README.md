@@ -1,4 +1,4 @@
-# SimReady Library Advisor 0.1.0
+# SimReady Library Advisor 0.1.1
 
 NVIDIA SimReady Central의 공개 목록에서 소품과 환경을 찾고, 선택한 USD 패키지를 여러 프로젝트가 같은 디스크에서 재사용하는 Codex 플러그인과 독립 CLI입니다. 검색과 캐시는 Python 3.12 표준 라이브러리로 실행합니다. 로그인, 유료 API, MCP 등록, Unreal 설치는 필요하지 않습니다. 실제 임포트 실험은 Windows UE 5.9용입니다.
 
@@ -18,7 +18,20 @@ python -B $cli search "blue plastic box" --semantic --limit 2
 - 기본값은 `nvidia/simready-assets`입니다. `datasets`에서 다른 데이터셋을 골라 한 번에 하나씩 검색합니다. 이름·카테고리의 영문 부분 문자열을 AND로 대조합니다. 카테고리 트리가 없는 데이터셋에서는 `--category`를 빼세요. 검색어는 기본적으로 로컬에서 처리합니다. 온라인 조회 시 선택한 데이터셋·후보의 공개 URL을 요청합니다.
 - `--semantic`은 입력한 검색어를 [NVIDIA Space](https://huggingface.co/spaces/nvidia/simready-central)로 전송합니다. 공개 가능한 일반 명사만 사용하세요. 상위 32건 중 지정 데이터셋과 **커밋까지** 맞는 후보만 사용합니다. 일치하지 않으면 일반 검색으로 다시 확인하세요.
 - 인덱스는 1시간 캐시합니다. `search --refresh`는 최신 GitHub 스냅샷을 확인합니다. `scope.matches`는 라이선스 검사 전 건수입니다. 상위 최대 2 × limit건까지 메타데이터를 확인하며 limit은 1~5입니다. `excluded`에서 제외 이유를 확인하세요. 결과가 비어 있어도 전체 카탈로그에 없다고 단정할 수 없습니다.
-- `results`의 pin, package_id, source, publisher, author, license, credit, thumbnail, categories, dependencies를 비교합니다. author가 null이면 별도 저작자가 확인되지 않은 상태입니다. `payload_bytes`는 썸네일을 뺀 파일 크기 합, `unique_bytes`는 동일 해시 중복을 제거한 예상 본문 전송량입니다.
+- `results`의 pin, package_id, source, publisher, author, license, credit, thumbnail, categories, dependencies를 비교합니다. author가 null이면 별도 저작자가 확인되지 않은 상태입니다.
+
+### 후보별 예상 전송량
+
+추천에는 요청이 없어도 각 후보의 **예상 전송량**을 표시합니다. `search`와 `show`의 `estimated_transfer_bytes`가 기준입니다. 썸네일을 먼저 제외하고 패키지 안에서 동일한 SHA-256은 한 번만 셉니다. 같은 버전의 캐시에서 크기와 SHA-256이 일치하는 파일도 빼므로 모두 재사용하면 0 B입니다. 이 경우 최초 다운로드 크기도 함께 표시합니다.
+
+| 필드 | 의미 |
+|---|---|
+| `estimated_transfer_bytes` / `estimated_transfer_mib` | 이번에 받을 에셋 본문 예상량. 1 MiB는 1,048,576 B |
+| `unique_bytes` | 캐시가 비었을 때 최초 본문 전송량 |
+| `payload_bytes` | 중복 경로까지 복원한 디스크상 파일 크기의 합 |
+| `payload_received` | fetch에서 실제로 수신하고 검증한 본문 크기 |
+
+파일을 저장하지 않으려면 `python -B $cli search "pallet wood" --no-cache` 또는 `python -B $cli show $pin --no-cache`를 사용합니다. 이 경우 로컬 캐시를 읽거나 쓰지 않고 최초 다운로드를 추정합니다. 메타데이터 조회, 네트워크 헤더, 재시도 비용은 예상량에서 제외합니다. 파일 목록이나 해시를 검증할 수 없으면 예상량을 확인할 수 없다고 안내합니다.
 
 ## 한 개 선택 후 다운로드
 

@@ -147,13 +147,15 @@ def categories(tree):
 def index(net, cache, dataset, refresh=False):
     require(re.fullmatch(f"{PART}/{PART}", dataset), "Invalid dataset")
     safe_path(dataset)
-    tree_path = local(cache, "catalog/tree.json")
-    if refresh or not tree_path.exists() or time.time() - tree_path.stat().st_mtime > 3600:
+    tree_path = local(cache, "catalog/tree.json") if cache else None
+    if not tree_path or refresh or not tree_path.exists() or time.time() - tree_path.stat().st_mtime > 3600:
         raw = net.get(TREE)
         tree = json.loads(raw)
         require(not tree.get("truncated") and re.fullmatch(SHA, tree["sha"]), "Incomplete index")
-        atomic(tree_path, raw)
-    tree = json.loads(tree_path.read_bytes())
+        if tree_path:
+            atomic(tree_path, raw)
+    else:
+        tree = json.loads(tree_path.read_bytes())
     rev = tree["sha"]
     require(re.fullmatch(SHA, rev), "Invalid index revision")
     files = {f["path"] for f in tree["tree"] if f["type"] == "blob"}
@@ -161,6 +163,8 @@ def index(net, cache, dataset, refresh=False):
     require(dataset in datasets, "Dataset absent from official index")
 
     def read(key):
+        if cache is None:
+            return net.get(RAW + rev + "/" + key).decode("utf-8-sig")
         path = local(cache, f"catalog/{rev}/{key}")
         if not path.exists():
             atomic(path, net.get(RAW + rev + "/" + key))
@@ -210,27 +214,70 @@ def rank(pins, cats, query, category, hits=None):
 
 def parse_files(bom):
     require(bom["format_version"] == "1.0" and 0 < len(bom["items"]) <= 1024, "Unsupported BOM")
-    files, seen = {}, set()
+    files, seen, sizes = {}, set(), {}
     for item in bom["items"]:
         name = safe_path(item["relative_path"])
         size, sha = item["size"], item["hash"]["sha256"]
         require(type(size) is int and size >= 0 and re.fullmatch("[0-9a-f]{64}", sha), "Bad BOM item")
         require(name.lower() not in seen, "Duplicate file")
+        require(sizes.setdefault(sha, size) == size, "Conflicting sizes for one SHA-256")
         seen.add(name.lower())
         files[name] = (size, sha)
     return files
 
 
+def is_thumbnail(name):
+    path = Path(name.lower())
+    if path.suffix not in {".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".bmp", ".tiff", ".tif"}:
+        return False
+    if {".thumbs", ".thumbnails", "thumbnails"}.intersection(path.parts[:-1]):
+        return True
+    return bool(re.fullmatch(r"(?:.*[_.-])?thumbnail(?:[_.-](?:light|dark|transparent|\d+x\d+))?",
+                             path.stem))
+
+
+def valid(path, size, sha):
+    if not path.is_file() or path.stat().st_size != size:
+        return False
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest() == sha
+
+
+def unique_sizes(files):
+    return {sha: size for size, sha in files.values()}
+
+
+def transfer_plan(folder, files):
+    """One verified local copy satisfies every path with the same digest."""
+    existing, missing = {}, {}
+    for name, (size, sha) in files.items():
+        if folder is not None and valid(path := local(folder, name), size, sha):
+            existing[sha] = path
+        else:
+            missing[name] = (size, sha)
+    needed = unique_sizes(missing)
+    for sha in existing:
+        needed.pop(sha, None)
+    size = sum(needed.values())
+    estimate = {"estimated_transfer_bytes": size,
+                "estimated_transfer_mib": round(size / MIB, 2),
+                "transfer_basis": "verified_cache" if folder is not None else "empty_cache",
+                "transfer_files": len(needed)}
+    return estimate, existing, missing
+
+
 def details(net, cache, pin, listed=False):
     dataset, asset, commit = split_pin(pin)
-    folder = local(cache, f"meta/{dataset}/{commit}/{asset}")
+    folder = local(cache, f"meta/{dataset}/{commit}/{asset}") if cache else None
     base = origin(pin)
     source = base + PACKAGE
-    marker = local(folder, "listed.json")
-    if not listed and not marker.exists():
+    marker = local(folder, "listed.json") if folder else None
+    if not listed and not (marker and marker.exists()):
         pins, _, _ = index(net, cache, dataset)
         require(pin in pins, "Pin absent from public index")
     def metadata(name, sha=None):
+        if folder is None:
+            return json.loads(net.get(base + name, sha=sha))
         path = local(folder, name)
         if path.is_file():
             data = path.read_bytes()
@@ -242,9 +289,10 @@ def details(net, cache, pin, listed=False):
         return obj
 
     pkg = metadata(PACKAGE)
-    signature = {"pin": pin, "package_sha256": digest((folder / PACKAGE).read_bytes())}
-    if marker.exists():
-        require(json.loads(marker.read_bytes()) == signature, "Cached package definition changed")
+    if marker:
+        signature = {"pin": pin, "package_sha256": digest((folder / PACKAGE).read_bytes())}
+        if marker.exists():
+            require(json.loads(marker.read_bytes()) == signature, "Cached package definition changed")
     require(pkg["format_version"] == "1.0", "Unsupported package")
     bom_hash = next((m["hash"]["sha256"] for m in pkg["metadata"] if m["name"] == BOM), None)
     require(bom_hash and re.fullmatch("[a-f0-9]{64}", bom_hash), "No verified BOM")
@@ -252,9 +300,10 @@ def details(net, cache, pin, listed=False):
     raw_license = pkg.get("license") or "unknown"
     require(isinstance(raw_license, str), "Unrecognized license field")
     license_id = raw_license.strip().upper() if raw_license.isascii() else "UNKNOWN"
-    thumbs = [n for n in files if ".thumbs" in n.split("/") and n.lower().endswith((".png", ".jpg"))]
+    thumbs = [n for n in files if is_thumbnail(n)]
     payload = {n: v for n, v in files.items() if n not in thumbs}
-    if not marker.exists():
+    require(payload, "Empty payload")
+    if marker and not marker.exists():
         atomic(marker, json.dumps(signature).encode())
     return {
         "pin": pin, "package_id": pkg["package_id"], "source": source,
@@ -268,10 +317,19 @@ def details(net, cache, pin, listed=False):
         "thumbnail": base + quote(thumbs[0]) if thumbs else None,
         "bom": base + ".metadata/" + BOM, "bom_sha256": bom_hash,
         "payload_bytes": sum(v[0] for v in payload.values()),
-        "unique_bytes": sum(size for size, _ in set(payload.values())),
+        "unique_bytes": sum(unique_sizes(payload).values()),
         "payload_files": len(payload), "preview_files_skipped": len(thumbs),
         "dependencies": list(payload),
     }, payload
+
+
+def describe(net, cache, pin, listed=False):
+    """Keep transient cache estimates out of the immutable v0.1.0 receipt."""
+    item, files = details(net, cache, pin, listed)
+    dataset, asset, commit = split_pin(pin)
+    folder = local(cache, f"assets/{dataset}/{commit}/{asset}") if cache else None
+    estimate, _, _ = transfer_plan(folder, files)
+    return {"pin": pin, **estimate, **item}
 
 
 def search(net, cache, args):
@@ -285,7 +343,7 @@ def search(net, cache, args):
 
     def inspect(pin):
         try:
-            item, _ = details(net, cache, pin, listed=True)
+            item = describe(net, cache, pin, listed=True)
             item["categories"] = cats.get(pin.split("@")[0], [])
             if not args.research and not item["commercial_candidate"]:
                 return None, "license excluded"

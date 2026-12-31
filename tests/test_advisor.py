@@ -83,6 +83,72 @@ class TestAdvisor(unittest.TestCase):
         self.assertEqual(row["payload_files"], 2)
         self.assertEqual(row["unique_bytes"], len(DATA))
 
+    def test_search_and_show_without_cache_writes(self):
+        rev = "b"*40
+        key = "submissions/" + cat.DEFAULT
+        self.net.data[cat.TREE] = json.dumps({
+            "sha": rev, "tree": [{"path": key, "type": "blob"}]}).encode()
+        self.net.data[cat.RAW+rev+"/"+key] = (cat.origin(PIN)+cat.PACKAGE).encode()
+        self.net.bytes = self.net.requests = self.net.retries = 0
+        for command in (["search", "carton"], ["show", PIN]):
+            with self.subTest(command=command), patch("simready.Network", return_value=self.net), \
+                    patch("catalog.atomic", side_effect=AssertionError("unexpected cache write")), \
+                    patch.object(sys, "argv", ["simready.py", *command, "--no-cache"]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as out:
+                cli.run()
+                body = json.loads(out.getvalue())
+                row = body["results"][0] if command[0] == "search" else body
+                self.assertEqual(row["estimated_transfer_bytes"], len(DATA))
+                self.assertEqual(row["transfer_basis"], "empty_cache")
+                self.assertEqual(row["transfer_files"], 1)
+                self.assertEqual(row["payload_bytes"], 2*len(DATA))
+        self.assertEqual(len(self.net.calls), 8)
+
+    def test_estimate_matches_download_and_warm_cache(self):
+        before = cat.describe(self.net, self.root, PIN, listed=True)
+        fetched = self.fetch()
+        self.assertEqual(before["estimated_transfer_bytes"], fetched["payload_received"])
+        self.assertEqual(fetched["estimated_transfer_bytes"], fetched["payload_received"])
+        warm = cat.describe(self.net, self.root, PIN)
+        self.assertEqual(warm["estimated_transfer_bytes"], 0)
+        self.assertEqual(warm["unique_bytes"], len(DATA))
+        self.assertEqual(warm["transfer_basis"], "verified_cache")
+        self.assertNotIn("estimated_transfer_bytes", json.loads(Path(fetched["receipt"]).read_bytes()))
+        self.assertTrue(self.fetch(True)["cache_hit"])
+
+    def test_partial_cache_reuses_later_duplicate_and_rejects_corruption(self):
+        path = Path(self.fetch()["roots"][0])
+        path.unlink()
+        self.assertEqual(cat.describe(self.net, self.root, PIN)["estimated_transfer_bytes"], 0)
+        (path.parent/"sub/copy.png").write_bytes(b"broken")
+        estimate = cat.describe(self.net, self.root, PIN)
+        self.assertEqual(estimate["estimated_transfer_bytes"], len(DATA))
+        self.assertEqual(self.fetch()["payload_received"], estimate["estimated_transfer_bytes"])
+
+    def test_thumbnails_excluded_before_dedup(self):
+        def item(name, data):
+            return {"relative_path": name, "size": len(data), "hash": {"sha256": cat.digest(data)}}
+        bom = json.loads(self.net.data[".metadata/"+cat.BOM])
+        bom["items"].extend([item("nested/.THUMBS/Preview.JPEG", DATA),
+                             item("thumbnail_dark.webp", b"image"),
+                             item("textures/wood.png", b"unique")])
+        raw = json.dumps(bom).encode()
+        self.net.data[".metadata/"+cat.BOM] = raw
+        pkg = json.loads(self.net.data[cat.PACKAGE])
+        pkg["metadata"][0]["hash"]["sha256"] = cat.digest(raw)
+        self.net.data[cat.PACKAGE] = json.dumps(pkg).encode()
+        row = cat.describe(self.net, self.root, PIN, listed=True)
+        self.assertEqual(row["estimated_transfer_bytes"], len(DATA)+len(b"unique"))
+        self.assertEqual(row["transfer_files"], 2)
+        self.assertEqual(row["preview_files_skipped"], 3)
+        self.assertEqual(row["payload_files"], 3)
+
+    def test_reject_conflicting_digest_sizes(self):
+        bom = json.loads(self.net.data[".metadata/"+cat.BOM])
+        bom["items"][1]["size"] += 1
+        with self.assertRaisesRegex(cat.Problem, "Conflicting sizes"):
+            cat.parse_files(bom)
+
     def test_license(self):
         for name in ("CC-BY-NC-4.0", "Custom", None):
             with tempfile.TemporaryDirectory() as root:

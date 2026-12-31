@@ -1,14 +1,14 @@
 """SimReady Library Advisor. Python 3.12+, no third-party runtime packages."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import sys
 import time
-from catalog import (DEFAULT, MIB, Network, Problem, ROOTS, atomic, details, digest,
-                     index, local, origin, quote, require, safe_path, search, split_pin)
+from catalog import (DEFAULT, MIB, Network, Problem, ROOTS, atomic, describe, details, digest,
+                     index, local, origin, quote, require, safe_path, search, split_pin,
+                     transfer_plan, valid)
 
 ALLOWED = {".usd", ".usda", ".usdc", ".png", ".exr", ".jpg", ".jpeg", ".bmp",
            ".tga", ".tif", ".tiff", ".hdr", ".mdl", ".mtlx", ".json", ".txt"}
@@ -26,24 +26,11 @@ def cache_dir(value):
     return root
 
 
-def valid(path, size, sha):
-    if not path.is_file() or path.stat().st_size != size:
-        return False
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest() == sha
-
-
 def transfer(net, folder, base, files, verify, cap):
     require(all(Path(n).suffix.lower() in ALLOWED for n in files), "Unsupported file type")
     total = sum(size for size, _ in files.values())
     require(total <= cap, "Payload exceeds --max-mib")
-    existing, missing = {}, {}
-    for name, (size, sha) in files.items():
-        path = local(folder, name)
-        if valid(path, size, sha):
-            existing[sha] = path
-        else:
-            missing[name] = (size, sha)
+    estimate, existing, missing = transfer_plan(folder, files)
     require(not verify or not missing, f"{len(missing)} missing or corrupt files")
     folder.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(folder).free
@@ -63,7 +50,7 @@ def transfer(net, folder, base, files, verify, cap):
         atomic(path, data)
         require(valid(path, size, sha), "Write verification failed")
         existing[sha] = path
-    return {"cache_hit": not missing, "reused": len(files)-len(missing), "local_copies": copies,
+    return {**estimate, "cache_hit": not missing, "reused": len(files)-len(missing), "local_copies": copies,
             "downloaded_files": count, "payload_received": fetched, "free_before": free}
 
 
@@ -94,7 +81,7 @@ def fetch(net, cache, pin, verify, cap):
     else:
         atomic(receipt, json.dumps(record, indent=2).encode())
     return dict(stats, pin=pin, package_id=item["package_id"], license=item["license"],
-                payload_bytes=item["payload_bytes"], receipt=str(receipt),
+                unique_bytes=item["unique_bytes"], payload_bytes=item["payload_bytes"], receipt=str(receipt),
                 notice=str(meta/".metadata/LICENSE.txt"), roots=[str(folder/n) for n in roots])
 
 
@@ -115,9 +102,12 @@ def run():
         parser = sub.add_parser(verb)
         parser.add_argument("pin")
         parser.add_argument("--max-mib", type=int, default=64)
+    for verb in ("search", "show"):
+        sub.choices[verb].add_argument("--no-cache", action="store_true",
+                                       help="Read public metadata in memory and estimate a first download")
     args = p.parse_args()
     net = Network(args.command == "verify")
-    cache = cache_dir(args.cache)
+    cache = None if getattr(args, "no_cache", False) else cache_dir(args.cache)
     start = time.monotonic()
     if args.command == "datasets":
         result = index(net, cache, DEFAULT, True)[2]
@@ -126,7 +116,7 @@ def run():
         require(not args.semantic or args.query.strip(), "Missing semantic query")
         result = search(net, cache, args)
     elif args.command == "show":
-        result = details(net, cache, args.pin)[0]
+        result = describe(net, cache, args.pin)
     else:
         require(1 <= args.max_mib <= 256, "Use 1..256 MiB")
         result = fetch(net, cache, args.pin, net.offline, args.max_mib*MIB)

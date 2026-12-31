@@ -1,6 +1,6 @@
 {
   "name": "simready-library-advisor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Search SimReady Central and cache individual pinned USD assets for reuse.",
   "skills": "./skills/",
   "interface": {
